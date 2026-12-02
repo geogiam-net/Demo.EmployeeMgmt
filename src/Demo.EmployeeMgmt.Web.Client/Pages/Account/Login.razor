@@ -1,0 +1,62 @@
+@page "/Account/Login"
+@using System.ComponentModel.DataAnnotations
+@using Demo.EmployeeMgmt.Web.Client.Authentication
+
+<PageTitle>Log in</PageTitle>
+
+<div style="display: flex; justify-content: center; align-items: center; min-height: 90vh;">
+    <MudPaper Style="margin: 0 auto; width: 350px;" Elevation="4">
+        <MudText Typo="Typo.h5" Color="Color.Primary" Class="pt-8 pb-1" Style="text-align: center">Employee Management</MudText>
+        <MudText Typo="Typo.subtitle2" Style="text-align: center; color: darkgray;">Welcome back!</MudText>
+
+        <div class="px-12 pb-12 pt-6">
+            <EditForm Model="_input" OnValidSubmit="LoginAsync">
+                <DataAnnotationsValidator />
+
+                <MudTextField T="string" Label="Username" ShrinkLabel
+                              MaxLength="50"
+                              Class="mb-7"
+                              @bind-Value="_input.Username"
+                              For="@(() => _input.Username)"
+                              Variant="Variant.Outlined"
+                              Margin="Margin.Dense"
+                              UserAttributes="@(new Dictionary<string, object> { { "autocomplete", "username" }, { "aria-required", "true" } })" />
+
+                <MudTextField T="string" Label="Password" ShrinkLabel
+                              MaxLength="50"
+                              Class="mb-9"
+                              @bind-Value="_input.Password"
+                              For="@(() => _input.Password)"
+                              InputType="InputType.Password"
+                              Variant="Variant.Outlined"
+                              Margin="Margin.Dense"
+                              UserAttributes="@(new Dictionary<string, object> { { "autocomplete", "current-password" }, { "aria-required", "true" } })" />
+
+                <div class="mb-2">
+                    <MudButton Variant="Variant.Filled"
+                               Color="Color.Primary"
+                               DropShadow="false"
+                               Size="Size.Large"
+                               ButtonType="ButtonType.Submit"
+                               Disabled="_isSubmitting"
+                               Style="width: 100%">
+                        @if (_isSubmitting)
+                        {
+                            <MudProgressCircular Size="Size.Small" Indeterminate="true" Class="mr-2" />
+                            <MudText>Signing in…</MudText>
+                        }
+                        else
+                        {
+                            <MudText>Login</MudText>
+                        }
+                    </MudButton>
+                </div>
+
+                @if (!string.IsNullOrWhiteSpace(_errorMessage))
+                {
+                    <div role="alert"><MudText Color="Color.Error">@_errorMessage</MudText></div>
+                }
+            </EditForm>
+        </div>
+    </MudPaper>
+</div>

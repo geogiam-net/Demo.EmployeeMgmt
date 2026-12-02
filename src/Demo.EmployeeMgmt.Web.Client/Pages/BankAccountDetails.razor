@@ -1,0 +1,80 @@
+@page "/employees/{employeeId}/bank-accounts"
+@page "/employees/{employeeId}/bank-accounts/{accountId}"
+@attribute [Authorize]
+@using Demo.EmployeeMgmt.Web.Client.Employees
+
+<PageTitle>@PageTitleText</PageTitle>
+
+<MudText Typo="Typo.h5" GutterBottom="true">@PageTitleText</MudText>
+
+<div class="d-flex flex-row flex-grow-1 gap-4 pb-4">
+    <MudButton StartIcon="@Icons.Material.Filled.ArrowBack"
+               Size="Size.Small"
+               Color="Color.Primary"
+               Variant="Variant.Filled"
+               DropShadow="false"
+               OnClick="GoBack">
+        Back
+    </MudButton>
+</div>
+
+@if (_isLoading)
+{
+    <MudPaper Class="pa-6">
+        <MudProgressCircular Indeterminate="true" Color="Color.Primary" />
+        <MudText Class="mt-2">Loading bank account...</MudText>
+    </MudPaper>
+}
+else if (!string.IsNullOrWhiteSpace(_errorMessage) && _employeeId is null)
+{
+    <MudAlert Severity="Severity.Error" Variant="Variant.Outlined">@_errorMessage</MudAlert>
+}
+else if (!string.IsNullOrWhiteSpace(_loadError))
+{
+    <MudAlert Severity="Severity.Error" Variant="Variant.Outlined">@_loadError</MudAlert>
+}
+else if (_employeeId is not null)
+{
+    @if (!string.IsNullOrWhiteSpace(_successMessage))
+    {
+        <MudAlert Severity="Severity.Success" Variant="Variant.Filled" Class="mb-4">@_successMessage</MudAlert>
+    }
+    @if (!string.IsNullOrWhiteSpace(_errorMessage))
+    {
+        <MudAlert Severity="Severity.Error" Variant="Variant.Filled" Class="mb-4">@_errorMessage</MudAlert>
+    }
+
+    <MudPaper Class="pa-6">
+        <MudText Typo="Typo.h6" GutterBottom="true">Bank Account Information</MudText>
+        <EditForm Model="_model" OnValidSubmit="SaveAsync">
+            <DataAnnotationsValidator />
+            <MudGrid Spacing="3">
+                <MudItem xs="12" sm="6">
+                    <MudTextField T="string" @bind-Value="_model.Iban" For="@(() => _model.Iban)"
+                                  Label="IBAN" Variant="Variant.Outlined" Required="true"
+                                  MaxLength="@BankAccountFieldLimits.Iban" Counter="@BankAccountFieldLimits.Iban"
+                                  Disabled="@IsFormDisabled" />
+                </MudItem>
+                <MudItem xs="12" sm="6">
+                    <MudTextField T="string" @bind-Value="_model.BankName" For="@(() => _model.BankName)"
+                                  Label="Bank name" Variant="Variant.Outlined" Required="true"
+                                  MaxLength="@BankAccountFieldLimits.BankName" Counter="@BankAccountFieldLimits.BankName"
+                                  Disabled="@IsFormDisabled" />
+                </MudItem>
+                <MudItem xs="12" sm="6">
+                    <MudTextField T="string" @bind-Value="_model.Bic" For="@(() => _model.Bic)"
+                                  Label="BIC" Variant="Variant.Outlined"
+                                  MaxLength="@BankAccountFieldLimits.Bic" Counter="@BankAccountFieldLimits.Bic"
+                                  Disabled="@IsFormDisabled" />
+                </MudItem>
+            </MudGrid>
+
+            <div class="pt-4">
+                <MudButton ButtonType="ButtonType.Submit" Color="Color.Primary" Variant="Variant.Filled"
+                           Disabled="@IsFormDisabled" StartIcon="@Icons.Material.Filled.Save">
+                    @(_isSaving ? "Saving..." : _isSaved ? "Saved" : "Save changes")
+                </MudButton>
+            </div>
+        </EditForm>
+    </MudPaper>
+}

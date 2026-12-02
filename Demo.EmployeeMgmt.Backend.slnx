@@ -1,0 +1,6 @@
+<Solution>
+  <Project Path="src/Demo.EmployeeMgmt.Api/Demo.EmployeeMgmt.Api.csproj" />
+  <Project Path="src/Demo.EmployeeMgmt.Application/Demo.EmployeeMgmt.Application.csproj" />
+  <Project Path="src/Demo.EmployeeMgmt.Domain/Demo.EmployeeMgmt.Domain.csproj" />
+  <Project Path="src/Demo.EmployeeMgmt.Infrastructure.SqlRepository/Demo.EmployeeMgmt.Infrastructure.SqlRepository.csproj" />
+</Solution>

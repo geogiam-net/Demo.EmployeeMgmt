@@ -1,0 +1,43 @@
+@inherits LayoutComponentBase
+@using Demo.EmployeeMgmt.Web.Client.Authentication
+
+<MudThemeProvider Theme="@_theme" />
+<MudPopoverProvider />
+<MudDialogProvider BackdropClick="false" CloseButton="false" />
+<MudSnackbarProvider />
+
+<MudLayout>
+    <AuthorizeView>
+        <Authorized>
+            <MudDrawer id="nav-drawer" @bind-Open="_isDrawerOpen" Elevation="4" Variant="DrawerVariant.Mini">
+                <MudDrawerHeader Class="px-1" Style="overflow: hidden; background-color: rgb(65, 65, 117); color: #F3F3FE">
+                    <div class="d-flex flex-grow-1">
+                        @if (_isDrawerOpen)
+                        {
+                            <MudImage Src="images/logo.webp" Height="32" Class="pl-4 flex-grow-0" />
+                            <MudText Typo="Typo.h6" Class="pl-3 flex-grow-0">Employee Management</MudText>
+                        }
+                        <div class="flex-grow-1">
+                            <MudButton Variant="Variant.Text" StartIcon="@Icons.Material.Filled.Menu"
+                                       Style="color: #F3F3FE;" OnClick="ToggleDrawer" />
+                        </div>
+                    </div>
+                </MudDrawerHeader>
+                <NavMenu />
+                <NavMenuBottom />
+            </MudDrawer>
+        </Authorized>
+    </AuthorizeView>
+
+    <MudMainContent Class="px-6">
+        <div style="max-width: 1280px; margin-inline: auto;">
+            @Body
+        </div>
+    </MudMainContent>
+</MudLayout>
+
+<div id="blazor-error-ui" data-nosnippet>
+    An unhandled error has occurred.
+    <a href="." class="reload">Reload</a>
+    <span class="dismiss">🗙</span>
+</div>

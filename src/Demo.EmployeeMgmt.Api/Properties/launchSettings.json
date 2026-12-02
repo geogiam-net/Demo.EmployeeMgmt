@@ -1,0 +1,13 @@
+{
+  "profiles": {
+    "Demo.EmployeeMgmt.Backend.Api": {
+      "commandName": "Project",
+      "launchBrowser": true,
+      "launchUrl": "swagger",
+      "environmentVariables": {
+        "ASPNETCORE_ENVIRONMENT": "Development"
+      },
+      "applicationUrl": "https://localhost:50749;http://localhost:50750"
+    }
+  }
+}

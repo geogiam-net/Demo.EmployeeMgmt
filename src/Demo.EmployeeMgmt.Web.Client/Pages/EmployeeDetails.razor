@@ -1,0 +1,140 @@
+@page "/employees/{employeeId}"
+@attribute [Authorize]
+@using Demo.EmployeeMgmt.Web.Client.Employees
+
+<PageTitle>Employee</PageTitle>
+
+<MudText Typo="Typo.h5" GutterBottom="true">Employee</MudText>
+
+<div class="d-flex flex-row flex-grow-1 gap-4 pb-4">
+    <MudButton StartIcon="@Icons.Material.Filled.ArrowBack"
+               Size="Size.Small"
+               Color="Color.Primary"
+               Variant="Variant.Filled"
+               DropShadow="false"
+               OnClick="GoBack">
+        Back
+    </MudButton>
+</div>
+
+@if (_isLoading)
+{
+    <MudPaper Class="pa-6">
+        <MudProgressCircular Indeterminate="true" Color="Color.Primary" />
+        <MudText Class="mt-2">Loading employee...</MudText>
+    </MudPaper>
+}
+else if (!string.IsNullOrWhiteSpace(_loadError))
+{
+    <MudAlert Severity="Severity.Error" Variant="Variant.Outlined">@_loadError</MudAlert>
+}
+else if (_employee is not null && _editContext is not null)
+{
+    @if (!string.IsNullOrWhiteSpace(_successMessage))
+    {
+        <MudAlert Severity="Severity.Success" Variant="Variant.Filled" Class="mb-4">@_successMessage</MudAlert>
+    }
+    @if (!string.IsNullOrWhiteSpace(_saveError))
+    {
+        <MudAlert Severity="Severity.Error" Variant="Variant.Filled" Class="mb-4">@_saveError</MudAlert>
+    }
+    @if (!string.IsNullOrWhiteSpace(_bankAccountMessage))
+    {
+        <MudAlert Severity="@(_bankAccountDeleteSucceeded ? Severity.Success : Severity.Error)"
+                  Variant="Variant.Filled" Class="mb-4">@_bankAccountMessage</MudAlert>
+    }
+
+    <MudPaper Class="pa-6 mb-6">
+        <MudText Typo="Typo.h6" GutterBottom="true">Employee Information</MudText>
+        <EditForm EditContext="_editContext" OnValidSubmit="SaveAsync">
+            <DataAnnotationsValidator />
+            <MudGrid Spacing="3">
+                <MudItem xs="12" sm="6">
+                    <MudTextField T="string" @bind-Value="_editModel.Salutation" For="@(() => _editModel.Salutation)"
+                                  Label="Salutation" Variant="Variant.Outlined" MaxLength="50" Counter="50" />
+                </MudItem>
+                <MudItem xs="12" sm="6">
+                    <MudTextField T="string" @bind-Value="_editModel.Name" For="@(() => _editModel.Name)"
+                                  Label="Name" Variant="Variant.Outlined" Required="true" MaxLength="50" Counter="50" />
+                </MudItem>
+                <MudItem xs="12" sm="6">
+                    <MudTextField T="string" @bind-Value="_editModel.Lastname" For="@(() => _editModel.Lastname)"
+                                  Label="Lastname" Variant="Variant.Outlined" Required="true" MaxLength="50" Counter="50" />
+                </MudItem>
+                <MudItem xs="12" sm="6">
+                    <MudTextField T="string" @bind-Value="_editModel.Street" For="@(() => _editModel.Street)"
+                                  Label="Street" Variant="Variant.Outlined" MaxLength="50" Counter="50" />
+                </MudItem>
+                <MudItem xs="12" sm="6">
+                    <MudTextField T="string" @bind-Value="_editModel.ZipCode" For="@(() => _editModel.ZipCode)"
+                                  Label="Zip code" Variant="Variant.Outlined" MaxLength="6" Counter="6" />
+                </MudItem>
+                <MudItem xs="12" sm="6">
+                    <MudTextField T="string" @bind-Value="_editModel.City" For="@(() => _editModel.City)"
+                                  Label="City" Variant="Variant.Outlined" MaxLength="50" Counter="50" />
+                </MudItem>
+                <MudItem xs="12" sm="6">
+                    <MudTextField T="string" @bind-Value="_editModel.Email" For="@(() => _editModel.Email)"
+                                  Label="Email" Variant="Variant.Outlined" InputType="InputType.Email" MaxLength="50" Counter="50" />
+                </MudItem>
+                <MudItem xs="12" sm="6">
+                    <MudTextField T="string" @bind-Value="_editModel.Telephone" For="@(() => _editModel.Telephone)"
+                                  Label="Telephone" Variant="Variant.Outlined" InputType="InputType.Telephone" MaxLength="50" Counter="50" />
+                </MudItem>
+                <MudItem xs="12" sm="6">
+                    <MudText Typo="Typo.body2" Class="mb-1">Birthday</MudText>
+                    <InputDate TValue="DateOnly?" @bind-Value="_editModel.Birthday"
+                               class="employee-date-input" />
+                    <ValidationMessage For="@(() => _editModel.Birthday)" />
+                </MudItem>
+            </MudGrid>
+
+            <div class="pt-4">
+                <MudButton ButtonType="ButtonType.Submit" Color="Color.Primary" Variant="Variant.Filled"
+                           Disabled="_isSaving" StartIcon="@Icons.Material.Filled.Save">
+                    @(_isSaving ? "Saving..." : "Save changes")
+                </MudButton>
+            </div>
+        </EditForm>
+    </MudPaper>
+
+    <MudPaper Class="px-4 pb-4">
+        <div class="d-flex align-center justify-space-between py-4">
+            <MudText Typo="Typo.h6">Bank Accounts</MudText>
+            <MudButton StartIcon="@Icons.Material.Filled.Add" Size="Size.Small" Color="Color.Primary"
+                       Variant="Variant.Filled" DropShadow="false" OnClick="GoToNewBankAccount">
+                New
+            </MudButton>
+        </div>
+
+        <MudTable T="EmployeeBankAccount" Items="_employee.BankAccounts" Hover="false" Dense="false"
+                  Elevation="0" Breakpoint="Breakpoint.None" Height="300px" FixedHeader="true">
+            <ColGroup>
+                <col />
+                <col />
+                <col style="width: 180px;" />
+            </ColGroup>
+            <HeaderContent>
+                <MudTh>IBAN</MudTh>
+                <MudTh>Bank name</MudTh>
+                <MudTh>Actions</MudTh>
+            </HeaderContent>
+            <RowTemplate>
+                <MudTd DataLabel="IBAN">@context.Iban</MudTd>
+                <MudTd DataLabel="Bank name">@context.BankName</MudTd>
+                <MudTd DataLabel="Actions">
+                    <MudIconButton Icon="@Icons.Material.Filled.Edit" Color="Color.Primary" Size="Size.Small"
+                                   aria-label="Edit bank account"
+                                   OnClick="@(() => GoToEditBankAccount(context))" />
+                    <MudIconButton Icon="@Icons.Material.Filled.Delete" Color="Color.Error" Size="Size.Small"
+                                   aria-label="Delete bank account"
+                                   Disabled="@(_deletingBankAccountId is not null)"
+                                   OnClick="@(() => DeleteBankAccountAsync(context))" />
+                </MudTd>
+            </RowTemplate>
+            <NoRecordsContent>
+                <MudText>No bank accounts were found</MudText>
+            </NoRecordsContent>
+        </MudTable>
+    </MudPaper>
+}

@@ -1,0 +1,4 @@
+<Solution>
+  <Project Path="src/Demo.EmployeeMgmt.Web.Client/Demo.EmployeeMgmt.Web.Client.csproj" Id="146d94a7-32a0-4a7d-95cb-b3d64716d6c9" />
+  <Project Path="src/Demo.EmployeeMgmt.Web/Demo.EmployeeMgmt.Web.csproj" Id="82b66a18-8f96-411f-8fc3-b0fff9a3bd97" />
+</Solution>

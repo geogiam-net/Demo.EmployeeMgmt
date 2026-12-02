@@ -1,0 +1,8 @@
+@using Demo.EmployeeMgmt.Web.Client.Authentication
+
+@if (!AuthenticationStateProvider.IsInitialized)
+{
+    <div class="d-flex justify-center pa-12" role="status" aria-label="Checking sign-in">
+        <MudProgressCircular Indeterminate="true" Color="Color.Primary" />
+    </div>
+}

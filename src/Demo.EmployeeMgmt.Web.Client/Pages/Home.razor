@@ -1,0 +1,11 @@
+@page "/"
+@attribute [Authorize]
+@using System.Security.Claims
+
+<PageTitle>Home</PageTitle>
+
+<MudText Typo="Typo.h5" GutterBottom="true">Home</MudText>
+<MudPaper Elevation="2" Class="pa-6">
+    <MudText Typo="Typo.h4" GutterBottom="true">Hello, @_username!</MudText>
+    <MudText Typo="Typo.body1" Color="Color.Primary">Welcome back to Employee Management.</MudText>
+</MudPaper>

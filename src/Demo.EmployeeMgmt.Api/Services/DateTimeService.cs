@@ -1,0 +1,20 @@
+using Demo.EmployeeMgmt.Application.Interfaces;
+
+namespace Demo.EmployeeMgmt.Api.Services;
+
+/// <summary>
+/// Default <see cref="IDateTimeService"/> backed by the real system clock.
+/// Registered as a singleton; swap it in tests for a controllable fake.
+/// </summary>
+public sealed class DateTimeService : IDateTimeService
+{
+    public DateTime UtcNow => DateTime.UtcNow;
+
+    [Obsolete("Avoid if possible")]
+    public DateTime Now => DateTime.Now;
+
+    public DateTimeOffset UtcNowOffset => DateTimeOffset.UtcNow;
+
+    [Obsolete("Avoid if possible")]
+    public DateTimeOffset NowOffset => DateTimeOffset.Now;
+}

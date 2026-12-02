@@ -1,0 +1,77 @@
+@page "/employees"
+@attribute [Authorize]
+@using Demo.EmployeeMgmt.Web.Client.Employees
+
+<PageTitle>Employees</PageTitle>
+
+<MudText Typo="Typo.h5" GutterBottom="true">Employees</MudText>
+
+<MudStack Spacing="3">
+    <MudTextField T="string"
+                  Label="Filter by name or lastname"
+                  Placeholder="Type a name or lastname"
+                  Variant="Variant.Outlined"
+                  Adornment="Adornment.Start"
+                  AdornmentIcon="@Icons.Material.Filled.Search"
+                  Immediate="true"
+                  Value="@_filterText"
+                  ValueChanged="OnFilterTextChanged"
+                  OnBlur="OnFilterBlurred"
+                  OnKeyDown="OnFilterKeyDown"
+                  Class="employee-filter" />
+
+    @if (!string.IsNullOrWhiteSpace(_loadError))
+    {
+        <MudAlert Severity="Severity.Error" Variant="Variant.Outlined">@_loadError</MudAlert>
+    }
+
+    <MudPaper Class="px-4 pb-4">
+        <MudTable T="EmployeeListItem"
+                  @ref="_employeesTable"
+                  ServerData="LoadEmployeesAsync"
+                  Hover="false"
+                  Dense="false"
+                  Elevation="0"
+                  Breakpoint="Breakpoint.None"
+                  RowsPerPage="10"
+                  @bind-CurrentPage="_currentPage"
+                  Loading="@_isLoading">
+            <ToolBarContent>
+                <MudText Typo="Typo.h6">Employees List</MudText>
+            </ToolBarContent>
+
+            <ColGroup>
+                <col />
+                <col style="width: 120px;" />
+            </ColGroup>
+
+            <HeaderContent>
+                <MudTh>Name</MudTh>
+                <MudTh>Actions</MudTh>
+            </HeaderContent>
+
+            <RowTemplate>
+                <MudTd DataLabel="Name">@GetDisplayName(context)</MudTd>
+                <MudTd DataLabel="Actions">
+                    <MudButton StartIcon="@Icons.Material.Filled.Edit"
+                               Size="Size.Medium"
+                               Color="Color.Primary"
+                               Variant="Variant.Text"
+                               DropShadow="false"
+                               OnClick="@(() => OpenEmployee(context))"
+                               Class="pr-4">
+                        <MudText Typo="Typo.body2">Edit</MudText>
+                    </MudButton>
+                </MudTd>
+            </RowTemplate>
+
+            <PagerContent>
+                <MudTablePager HideRowsPerPage="true" />
+            </PagerContent>
+
+            <NoRecordsContent>
+                <MudText>No employees were found</MudText>
+            </NoRecordsContent>
+        </MudTable>
+    </MudPaper>
+</MudStack>
