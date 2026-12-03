@@ -111,26 +111,10 @@ public sealed class EmployeesApiClient(HttpClient httpClient, BrowserTokenStore 
             throw new InvalidOperationException("Your session has expired. Please sign in again.");
         }
 
-        var items = await GetPageAsync(pageSize, pageNum, likeNameOrLastname, token, cancellationToken);
-
-        var hasNextPage = false;
-        if (items.Count == pageSize)
-        {
-            // The API returns a page but no total count. Probe the following page so the
-            // table pager can distinguish a full last page from a page with more results.
-            var nextPage = await GetPageAsync(
-                pageSize: 1,
-                pageNum: checked((pageNum + 1) * pageSize),
-                likeNameOrLastname,
-                token,
-                cancellationToken);
-            hasNextPage = nextPage.Count > 0;
-        }
-
-        return new EmployeePageResult(items, hasNextPage);
+        return await GetPageAsync(pageSize, pageNum, likeNameOrLastname, token, cancellationToken);
     }
 
-    private async Task<List<EmployeeListItem>> GetPageAsync(
+    private async Task<EmployeePageResult> GetPageAsync(
         int pageSize,
         int pageNum,
         string? likeNameOrLastname,
@@ -154,8 +138,8 @@ public sealed class EmployeesApiClient(HttpClient httpClient, BrowserTokenStore 
 
         response.EnsureSuccessStatusCode();
 
-        return await response.Content.ReadFromJsonAsync<List<EmployeeListItem>>(cancellationToken: cancellationToken)
-            ?? [];
+        return await response.Content.ReadFromJsonAsync<EmployeePageResult>(cancellationToken: cancellationToken)
+            ?? throw new HttpRequestException("The API returned no employee page.");
     }
 
     private async Task<HttpRequestMessage> CreateAuthorizedRequestAsync(

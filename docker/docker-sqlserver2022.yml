@@ -1,0 +1,17 @@
+services:
+  sql-server:
+    container_name: sql-server-2022
+    image: mcr.microsoft.com/mssql/server:2022-latest
+    environment:
+      ACCEPT_EULA: Y
+      MSSQL_SA_PASSWORD: ${SQL_ADMIN_PASSWORD:?Set SQL_ADMIN_PASSWORD}
+    ports:
+      - "1436:1433"
+    volumes:
+      - ./data:/var/opt/mssql/data
+      - ./dev-database.sql:/docker-init/dev-database.sql:ro
+    networks:
+      - dev
+networks:
+  dev:
+    driver: bridge

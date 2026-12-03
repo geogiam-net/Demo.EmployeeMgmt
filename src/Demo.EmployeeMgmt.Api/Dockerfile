@@ -1,10 +1,12 @@
-FROM mcr.microsoft.com/dotnet/sdk:10.0 AS publish
+FROM mcr.microsoft.com/dotnet/sdk:11.0 AS publish
 WORKDIR /source
-COPY src/ ./src/
-RUN dotnet publish src/Demo.EmployeeMgmt.Backend.Api/Demo.EmployeeMgmt.Backend.Api.csproj -c Debug -r linux-x64 --self-contained false -p:UseAppHost=false -o /publish
-FROM mcr.microsoft.com/dotnet/sdk:10.0
+COPY . .
+RUN dotnet publish src/Demo.EmployeeMgmt.Api/Demo.EmployeeMgmt.Api.csproj -c Release -o /app/publish /p:UseAppHost=false
+
+FROM mcr.microsoft.com/dotnet/aspnet:11.0 AS runtime
 WORKDIR /app
-COPY --from=publish /publish/ ./
-ENV DOTNET_ENVIRONMENT=Development ASPNETCORE_ENVIRONMENT=Development
-EXPOSE 50950
-ENTRYPOINT ["dotnet", "Demo.EmployeeMgmt.Backend.Api.dll"]
+COPY --from=publish /app/publish/ ./
+ENV ASPNETCORE_URLS=http://+:8080
+EXPOSE 8080
+USER $APP_UID
+ENTRYPOINT ["dotnet", "Demo.EmployeeMgmt.Api.dll"]

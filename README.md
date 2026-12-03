@@ -1,82 +1,85 @@
-:green_book: 
-# Technische Aufgabe für Full Stack Developer
+# Introduction
 
-## Aufgabenstellung
+This demo was created as a request from a interview process.
 
-Die Firma ABC hat eine Web-Anwendung angefordert, mit der ihre Mitarbeiter bestehende Benutzerdaten durchsuchen und bearbeiten können. Die Anwendung soll auch außerhalb des Firmennetzwerkes verwendet werden können.
-<br>Die Anwendung muss mit der Datenbank über einen REST-Service kommunizieren, darf also nicht direkt auf die Datenbank zugreifen.
+The original description of the tecnical task is at: [Document](https://github.com/geogiam-net/Demo.EmployeeMgmt/docs/Aufgabe.md).
 
-## Aufgabenteil A: Konzeption
+The stack is for a full stack developer, which means it includes decision of architecture, design of domain, building backend, frontend and containerizing everything. Also it imposes limitations and provides a Database.
 
-Sie nehmen die Rolle eines technischen Beraters ein. 
-Wie würden Sie die Anforderungen von Firma ABC ergänzen?
-Entwerfen Sie einen Lösungsvorschlag (technisches Konzept/Design) auf Basis der Anforderung des Kunden und unter Berücksichtigung von typischen Best Practices und ihrer persönlichen technischen Expertise.
+Based on the explanaition of the imaginary client request and database, I assume the client is a small company with a database that is currently in use and can not be changed, at least for now.
 
-Berücksichtigen Sie dabei folgende Vorgaben:
-<br>Verwenden Sie die bestehende Datenbank (siehe [Ressourcen](#Ressourcen) & [Datenbankschema](#Datenbankschema))
+We are buildling a working Demo to show it to the client as initial aproach, not a final product.
 
-:white_check_mark: **-Mindestanforderung-**
+Having that into consideration, this demo fulfills that purpose, it is missing many things a live deployment should contain, but since I have other interviews in North Germany and Switzerland, I will deliver a simple demo and based on my available time:
 
-Erstellen Sie eine C# Solution und implementieren Sie die Anwendungen gemäß ihres Lösungsvorschlages und der Anforderungen.
-<br>Achten Sie bei der Implementierung auf folgende Punkte und Konzepte:
+- Retry pattern, circuit breaker pattern, timeout pattern, rate limit + lockout (specially for login endpoint), throttling pattern.
+- Loggins, monitoring and traces.
+- Unit tests and integration tests.
 
--	Nutzen Sie die ihnen bekannten Konzepte der objektorientierten Programmierung
--	Dokumentieren Sie Code und Anwendung
--	Achten Sie auf die **Clean Code** Prinzipien
--	Optimieren Sie ihre Lösung damit diese möglichst klein, einfach und effizient ist
--	Nutzen Sie .NET 10 oder neuer
-- Implementieren Sie die Webanwendung mit Blazor Interactive Auto Render Mode
--	Gewährleisten Sie, dass die REST-API in einem Linux-basierten Docker Container ausgeführt wird
+Another thing to point, the kept it simple by letting the webassembly store the token locally and call the Api directly, but in live product one muss never do that, that will open a door for attacks, a better approach will be the BFF pattern + redis. [Link](https://medium.com/@chaimaechakir24/why-you-should-never-store-jwts-in-localstorage-a-simple-guide-to-safer-authentication-63d1651092a6).
 
-:eight_spoked_asterisk: **-Optional-**
+Security has to come first, specially when one works with personal data and financial data. If the api is only intended for the webserver, then it should be configured to accept only request from that server.
 
--	Verwenden Sie [MudBlazor](https://mudblazor.com/)
+The task describes some wishes from the client.
 
-:warning: **-Einschränkungen-**
--	Die Verwendung eines Object-Relational Mappers (ORM) - bspw. Entity Framework - für den Datenbankzugriff ist nicht erlaubt.
--	Es darf nur der native HttpClient von .NET verwendet werden. Die Verwendung von HttpClient Wrappern - bspw. RestSharp - ist nicht erlaubt.
-  
-## Aufgabenteil B: Implementierung
+If this were a real situation, evidently I would ask questions to check if there are other user cases, if the database can be changed, expanded, or set another one apart to store information for opentelemery.
 
-Realisieren Sie und dokumentieren Sie den in [Aufgabenteil A](#Aufgabenteil-A-Konzeption)  erarbeiteten Lösungsvorschlag.
+I will have to ask about the usage, estimated quantity of users, allowed downtime, if we have users with other roles other than admin, if they provide the servers or how much they intend to spend on servers, because that defines if we have a single server for backend and frontend, or we can have a farm, and based on that, some of the patterns still not implemented should be implemented in different ways.
 
-## Aufgabenteil C: Technisches Interview
+For this demo, we assume the client's company is small and that one single isntance of the backend and frontend will suffice.
 
-Beim technischen Interview Termin präsentieren Sie Ihr technisches Konzept und Ihre Anwendung.
-<br>Anschließend besprechen wir Ihre Implementierung / Ihren Code.
+One thing that should be communicated to the client is that if they have multiple application that require a login, that one could create a login server/api to decople that functionality from all the applications.
 
-## Ressourcen
+Another extremely important thing to communicate is that financial data and passwords are not encrypted inside the database!
 
-Im Ordner [resources](resources) finden Sie ein [MSSQL-Script](resources/database.sql) um eine Datenbank inkl. Datensätzen zu erstellen, außerdem finden Sie eine [docker-compose](resources/docker-compose.yml) Konfiguration um eine SQL-Server Datenbank in Docker zu starten.
-<br>Dies ist lediglich eine Hilfestellung, Sie können aber auch eine beliebige andere relationale Datenbank verwenden.
+## Used Skills
 
-## Datenbankschema
+c#, minimal api, interactive Blazor, mudblazor, docker containers, AI agent, SqlServer, plain sql.
 
-```mermaid
-erDiagram
-  direction LR
-  Benutzer ||--o{ Bankverbindung : hat
-  Benutzer {
-    uniqueidentifier Id PK
-    varchar(50) Anrede
-    varchar(50) Vorname
-    varchar(50) Nachname
-    varchar(50) Strasse
-    varchar(6) PLZ
-    varchar(50) Stadt
-    varchar(50) Benutzer
-    varchar(50) Kennwort
-    varchar(50) Personalnummer
-    varchar(50) EMail
-    varchar(50) Geburtsdatum
-  }
-  Bankverbindung {
-    uniqueidentifier Id PK
-    uniqueidentifier BenutzerId FK
-    varchar(34) IBAN
-    varchar(11) BIC
-    varchar(50) Bank
-  }
+## Getting Started
+
+What you need to run the projects:
+
+1. Clone project with Git
+2. Activate WSL (only for windows)
+3. Install docker in linux
+4. Docker compose docker-sqlserver2022.yml and seed the database afterwards by hand
+5. Install .Net 10 with SDK in windows
+6. Install Visual Studio (code) or Rider if you want to run it locally.
+
+or
+
+1. Clone project with Git
+2. Activate WSL (only for windows)
+3. Install docker in linux
+4. Read and execute the bash commands as explained on [Document](https://github.com/geogiam-net/Demo.EmployeeMgmt/docker/readme.md).
+
+## Backend Configuration
+
+For the moment only the backend needs appsettings configured, if you run the softawre locally you have to put them in the project, or as alternative configure the user secrets if you use Windows. For more information on how to: https://learn.microsoft.com/en-us/aspnet/core/security/app-secrets?view=aspnetcore-10.0&tabs=windows
+
 ```
-[BACK TO TOP](#Technische-Aufgabe-für-Full-Stack-Developer)
+    "ConnectionStrings": {
+    	"EmployeeMgmtDb": "",
+    },
+    "EmployeeMgmtJwt": {
+    	"Issuer": "Demo.EmployeeMgmt.Api",
+    	"Audience": "Demo.EmployeeMgmt.Web.Client",
+    	"SigningKey": "",
+    	"ExpirationMinutes": 480
+    },
+```
 
+## Test
+
+If you want to test, the database should be seeded, else you wont be able to log in.
+
+You can prefill the database manually with the script at `docker/dev-database.sql`, in case you deployed the containers, there is a boolean already set to true to seed the database.
+
+Because this is a demo, I will save you the time to connect to the database and check logins, here is one.
+
+username:
+Karl-Heinz.Brandt@example.com
+
+password:
+sb2c)d_r?y5l#Hjl

@@ -73,13 +73,14 @@ public sealed class EmployeeRepository(IConfiguration configuration) : Repositor
         return employee;
     }
 
-    public async Task<List<Employee>> GetEmployeesAsync(
-        int pageSize = 20,
+    public async Task<PagedResult<Employee>> GetEmployeesAsync(
+        int pageSize = EmployeePageLimits.DefaultPageSize,
         int pageNum = 0,
         string? likeNameOrLastname = null,
         CancellationToken ct = default)
     {
-        ArgumentOutOfRangeException.ThrowIfNegativeOrZero(pageSize);
+        ArgumentOutOfRangeException.ThrowIfLessThan(pageSize, 1);
+        ArgumentOutOfRangeException.ThrowIfGreaterThan(pageSize, EmployeePageLimits.MaxPageSize);
         ArgumentOutOfRangeException.ThrowIfNegative(pageNum);
 
         var offset = (long)pageNum * pageSize;
@@ -87,8 +88,18 @@ public sealed class EmployeeRepository(IConfiguration configuration) : Repositor
             ? null
             : $"%{EscapeLikePattern(likeNameOrLastname.Trim())}%";
 
-        var connectionString = GetConnectionString();
         var query = $"""
+            SELECT COUNT_BIG(*)
+            FROM [dbo].[Benutzer] AS e
+            WHERE e.[Vorname] IS NOT NULL
+              AND e.[Nachname] IS NOT NULL
+              AND e.[Geburtsdatum] IS NOT NULL
+              AND (
+                  @Filter IS NULL
+                  OR e.[Vorname] COLLATE Latin1_General_100_CI_AS LIKE @Filter ESCAPE '\'
+                  OR e.[Nachname] COLLATE Latin1_General_100_CI_AS LIKE @Filter ESCAPE '\'
+              );
+
             SELECT {EmployeeColumns}
             FROM [dbo].[Benutzer] AS e
             WHERE e.[Vorname] IS NOT NULL
@@ -104,7 +115,7 @@ public sealed class EmployeeRepository(IConfiguration configuration) : Repositor
             """;
 
         var employees = new List<Employee>();
-        await using var connection = new SqlConnection(connectionString);
+        await using var connection = new SqlConnection(GetConnectionString());
         await connection.OpenAsync(ct);
         await using var command = new SqlCommand(query, connection);
         command.Parameters.Add("@Filter", SqlDbType.VarChar, 8000).Value = (object?)filter ?? DBNull.Value;
@@ -112,14 +123,24 @@ public sealed class EmployeeRepository(IConfiguration configuration) : Repositor
         command.Parameters.Add("@PageSize", SqlDbType.Int).Value = pageSize;
         await using var reader = await command.ExecuteReaderAsync(ct);
 
+        if (!await reader.ReadAsync(ct))
+        {
+            throw new InvalidOperationException("The employee count query returned no result.");
+        }
+
+        var totalCount = reader.GetInt64(0);
+        if (!await reader.NextResultAsync(ct))
+        {
+            throw new InvalidOperationException("The employee page query returned no result.");
+        }
+
         while (await reader.ReadAsync(ct))
         {
             employees.Add(MapEmployee(reader));
         }
 
-        return employees;
+        return new PagedResult<Employee>(employees, totalCount, pageNum, pageSize);
     }
-
     private static string EscapeLikePattern(string value) => value
         .Replace("\\", "\\\\", StringComparison.Ordinal)
         .Replace("%", "\\%", StringComparison.Ordinal)

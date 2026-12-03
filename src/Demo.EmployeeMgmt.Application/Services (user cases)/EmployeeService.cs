@@ -24,21 +24,28 @@ public class EmployeeService(IEmployeeRepository employeeRepository) : IEmployee
         return new ResultDto<Employee?>(existingUser);
     }
 
-    public async Task<ResultDto<IEnumerable<Employee>>> GetEmployeesAsync(
+    public async Task<ResultDto<PagedResult<Employee>>> GetEmployeesAsync(
         int pageSize,
         int pageNum,
         string? likeNameOrLastname,
         CancellationToken ct)
     {
-        var employees = await employeeRepository.GetEmployeesAsync(
-            pageSize, 
-            pageNum, 
-            string.IsNullOrWhiteSpace(likeNameOrLastname) ? null : likeNameOrLastname.Trim(), 
+        if (pageSize is < 1 or > EmployeePageLimits.MaxPageSize || pageNum < 0)
+        {
+            return new ResultDto<PagedResult<Employee>>(
+                new PagedResult<Employee>(Array.Empty<Employee>(), 0, pageNum, pageSize),
+                Error.ValidationError,
+                ["Page number must be non-negative and page size must be between 1 and 100."]);
+        }
+
+        var page = await employeeRepository.GetEmployeesAsync(
+            pageSize,
+            pageNum,
+            string.IsNullOrWhiteSpace(likeNameOrLastname) ? null : likeNameOrLastname.Trim(),
             ct);
 
-        return new ResultDto<IEnumerable<Employee>>(employees);
+        return new ResultDto<PagedResult<Employee>>(page);
     }
-
     public async Task<ResultDto<bool>> UpdateEmployeeAsync(
         UpdateEmployeeDto employeeDto,
         CancellationToken ct)

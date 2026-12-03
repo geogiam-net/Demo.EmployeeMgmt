@@ -7,8 +7,8 @@ public interface IEmployeeRepository
 {
     Task<Employee?> GetEmployeeAsync(Guid id, CancellationToken ct);
 
-    Task<List<Employee>> GetEmployeesAsync(
-        int pageSize = 20,
+    Task<PagedResult<Employee>> GetEmployeesAsync(
+        int pageSize = EmployeePageLimits.DefaultPageSize,
         int pageNum = 0,
         string? likeNameOrLastname = null,
         CancellationToken ct = default);

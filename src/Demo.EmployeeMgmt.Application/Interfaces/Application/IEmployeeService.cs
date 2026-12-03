@@ -10,7 +10,7 @@ public interface IEmployeeService
 {
     Task<ResultDto<Employee?>> GetEmployeeAsync(Guid id, CancellationToken ct);
 
-    Task<ResultDto<IEnumerable<Employee>>> GetEmployeesAsync(
+    Task<ResultDto<PagedResult<Employee>>> GetEmployeesAsync(
         int pageSize,
         int pageNum,
         string? likeNameOrLastname,

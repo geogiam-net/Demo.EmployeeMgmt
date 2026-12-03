@@ -36,13 +36,11 @@ public partial class Employees
                 _appliedFilter,
                 cancellationToken);
 
-            var firstItemIndex = state.Page * PageSize;
-            var totalItems = firstItemIndex + result.Items.Count + (result.HasNextPage ? 1 : 0);
 
             return new TableData<EmployeeListItem>
             {
                 Items = result.Items,
-                TotalItems = totalItems
+                TotalItems = (int)Math.Min(result.TotalCount, int.MaxValue)
             };
         }
         catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested)

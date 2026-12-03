@@ -1,17 +1,12 @@
-﻿using Demo.EmployeeMgmt.Api;
+using Demo.EmployeeMgmt.Api;
 using Demo.EmployeeMgmt.Api.Endpoints;
 using Demo.EmployeeMgmt.Api.Startup;
 using Demo.EmployeeMgmt.Api.StartUp;
 using Microsoft.OpenApi;
-using StackExchange.Redis.Extensions.Core.Configuration;
-using StackExchange.Redis.Extensions.System.Text.Json;
 
 var builder = WebApplication.CreateBuilder(args);
 
 SettingsTester.TestSettingsExist(builder.Configuration);
-
-var redisConfig = builder.Configuration.GetSection("Redis").Get<RedisConfiguration>();
-builder.Services.AddStackExchangeRedisExtensions<SystemTextJsonSerializer>(redisConfig!);
 
 builder.Services.AddEndpointsApiExplorer();
 builder.Services.AddSwaggerGen(options =>

@@ -11,7 +11,7 @@ public sealed class EmployeeListItem
     public string Lastname { get; set; } = string.Empty;
 }
 
-public sealed record EmployeePageResult(IReadOnlyList<EmployeeListItem> Items, bool HasNextPage);
+public sealed record EmployeePageResult(IReadOnlyList<EmployeeListItem> Items, long TotalCount, int PageNumber, int PageSize);
 
 public sealed class EmployeeDetailsDto
 {
