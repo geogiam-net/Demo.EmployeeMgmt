@@ -2,7 +2,7 @@
 
 This demo was created as a request from a interview process.
 
-The original description of the tecnical task is at: [Document](https://github.com/geogiam-net/Demo.EmployeeMgmt/docs/Aufgabe.md).
+The original description of the tecnical task is at: [Document](https://github.com/geogiam-net/Demo.EmployeeMgmt/blob/main/docs/Aufgabe.md).
 
 The stack is for a full stack developer, which means it includes decision of architecture, design of domain, building backend, frontend and containerizing everything. Also it imposes limitations and provides a Database.
 
@@ -52,7 +52,7 @@ or
 1. Clone project with Git
 2. Activate WSL (only for windows)
 3. Install docker in linux
-4. Read and execute the bash commands as explained on [Document](https://github.com/geogiam-net/Demo.EmployeeMgmt/docker/readme.md).
+4. Read and execute the bash commands as explained on [Document](https://github.com/geogiam-net/Demo.EmployeeMgmt/blob/main/docker/README.md).
 
 ## Backend Configuration
 
