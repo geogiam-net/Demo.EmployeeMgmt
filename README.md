@@ -32,6 +32,12 @@ One thing that should be communicated to the client is that if they have multipl
 
 Another extremely important thing to communicate is that financial data and passwords are not encrypted inside the database!
 
+As last point to discuss, the current demo is not safe for concurrent users, I didn't implement transactions or test over datarow changes.
+
+The given database does not has RowVersion or a timestampt to figure out if the data has been changed, in such case we can still program a workaround.
+
+In such scenario Get requests stay the same, Updates and deletes request must receive always a copy of the original that was queried, then before we update or delete, we start a transaction, get the current data and compare to what we have and compare it, if the data has changed then we return a conflict (typically HTTP 409 Conflict) and let the user reload, compare changes, or merge their edits. Else we can safely update or delete and end the transaction. This solution requires changed in the API and in the frontend, because the web.client must keep in memory original values.
+
 ## Used Skills
 
 c#, minimal api, interactive Blazor, mudblazor, docker containers, AI agent, SqlServer, plain sql.
